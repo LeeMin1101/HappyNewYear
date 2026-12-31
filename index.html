@@ -163,7 +163,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
@@ -175,7 +175,7 @@
 
     .brand {
       font-family: 'Quicksand', sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--pink);
       white-space: nowrap;
@@ -184,7 +184,7 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .tz-switch {
@@ -196,9 +196,9 @@
     }
 
     .tz-btn {
-      min-width: 40px;
-      min-height: 30px;
-      padding: 0 10px;
+      min-width: 36px;
+      min-height: 28px;
+      padding: 0 8px;
       border: none;
       border-radius: 999px;
       font-family: 'Be Vietnam Pro', sans-serif;
@@ -219,19 +219,34 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: rgba(255, 240, 245, 0.08);
       color: var(--text);
       cursor: pointer;
       touch-action: manipulation;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
     }
 
     .icon-btn.playing {
       border-color: var(--pink);
       color: var(--pink);
+    }
+
+    .icon-btn.sfx-on {
+      border-color: rgba(255, 230, 168, 0.55);
+      color: var(--gold);
+    }
+
+    .icon-btn.playing .muted-line,
+    .icon-btn.sfx-on .muted-line {
+      display: none;
     }
 
     /* Noi dung chinh */
@@ -241,7 +256,7 @@
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      padding: 6px 16px max(36px, env(safe-area-inset-bottom));
+      padding: 6px 16px max(108px, calc(env(safe-area-inset-bottom) + 96px));
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -648,6 +663,266 @@
       color: rgba(222, 196, 208, 0.72);
     }
 
+    /* Thanh lyrics noi co dinh */
+    .lyrics-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 496px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    body.locked .lyrics-dock,
+    .lyrics-dock.kb-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 22px);
+    }
+
+    .lyrics-dock.minimized {
+      width: auto;
+      left: auto;
+      right: max(12px, calc(50% - 248px));
+      transform: none;
+    }
+
+    .lyrics-dock.minimized.kb-hidden {
+      transform: translateY(22px);
+    }
+
+    .lyrics-panel {
+      display: none;
+      max-height: 44dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(26, 16, 34, 0.92);
+      border: 1px solid rgba(255, 196, 216, 0.26);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .lyrics-dock.expanded .lyrics-panel {
+      display: block;
+    }
+
+    .lyrics-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 216, 229, 0.12);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .lyrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lyric-line {
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: rgba(222, 196, 208, 0.68);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.48;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .lyric-line.active {
+      color: #fff;
+      font-weight: 600;
+      background: rgba(255, 167, 196, 0.18);
+    }
+
+    .lyrics-bar {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 9px 10px 10px 12px;
+      border-radius: 16px;
+      background: rgba(28, 17, 36, 0.88);
+      border: 1px solid rgba(255, 196, 216, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .lyrics-dock.minimized .lyrics-bar,
+    .lyrics-dock.minimized .lyrics-panel {
+      display: none;
+    }
+
+    .lyrics-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 216, 229, 0.12);
+      pointer-events: none;
+    }
+
+    .lyrics-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--peach));
+      transition: width 0.12s linear;
+    }
+
+    .eq-bars {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      width: 14px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--pink);
+      opacity: 0.7;
+    }
+
+    .lyrics-dock.is-playing .eq-bars span {
+      opacity: 1;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .lyrics-dock.is-playing .eq-bars span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .lyrics-dock.is-playing .eq-bars span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    .lyrics-toggle-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 2px 0;
+    }
+
+    .lyrics-meta {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 1px;
+      letter-spacing: 0.2px;
+    }
+
+    .lyrics-current {
+      display: block;
+      font-size: 13px;
+      line-height: 1.38;
+      color: #fff5f8;
+      font-weight: 500;
+      word-break: break-word;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .lyrics-current.switching {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    .lyrics-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lyrics-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 240, 245, 0.08);
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lyrics-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .lyrics-chevron {
+      transition: transform 0.22s ease;
+    }
+
+    .lyrics-dock.expanded .lyrics-chevron {
+      transform: rotate(180deg);
+    }
+
+    .lyrics-restore-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 196, 216, 0.36);
+      background: rgba(28, 17, 36, 0.9);
+      color: var(--pink);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lyrics-dock.minimized .lyrics-restore-btn {
+      display: inline-flex;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
@@ -680,6 +955,7 @@
   </style>
 </head>
 <body class="locked">
+  <audio id="bg-music" src="./chochut.mp3" preload="auto" loop playsinline></audio>
   <canvas id="sky-canvas"></canvas>
 
   <section class="intro" id="intro">
@@ -697,17 +973,26 @@
   </section>
 
   <header class="topbar">
-    <span class="brand">2027 · gửi Quỳnh</span>
+    <span class="brand">2027 · gửi Em</span>
     <div class="controls">
       <div class="tz-switch" role="group" aria-label="Chọn múi giờ">
         <button class="tz-btn active" data-tz="KR" type="button">KR</button>
         <button class="tz-btn" data-tz="VN" type="button">VN</button>
       </div>
-      <button class="icon-btn" id="music-btn" type="button" aria-label="Bật hoặc tắt nhạc">
-        <svg id="music-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="icon-btn sfx-on" id="sfx-btn" type="button" aria-label="Tắt tiếng pháo hoa" aria-pressed="true" title="Tiếng pháo hoa">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+          <path d="M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+          <circle cx="12" cy="12" r="2"/>
+          <line class="muted-line" x1="3" y1="3" x2="21" y2="21"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="music-btn" type="button" aria-label="Bật nhạc" aria-pressed="false" title="Nhạc nền">
+        <svg id="music-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/>
           <circle cx="6" cy="18" r="3"/>
           <circle cx="18" cy="16" r="3"/>
+          <line class="muted-line" x1="3" y1="3" x2="21" y2="21"/>
         </svg>
       </button>
     </div>
@@ -716,7 +1001,7 @@
   <main class="container">
     <section class="card hero">
       <span class="hero-label" id="tz-label">Giờ Hàn Quốc (KST · Seoul)</span>
-      <h2>Happy New Year, Quỳnh</h2>
+      <h2>Happy New Year, Quỳnh Thúiiiii</h2>
       <p class="clock-now" id="clock-now">--:--:--</p>
 
       <div class="countdown-grid" id="countdown-grid">
@@ -728,7 +1013,7 @@
 
       <div class="ny-banner" id="ny-banner">
         <strong>Chào 2027 rồi đó!</strong>
-        <span>Chúc Quỳnh một năm thật ấm, nhẹ đầu và mọi chuyện đều suôn sẻ.</span>
+        <span>Chúc em một năm thật ấm, nhẹ đầu và mọi chuyện đều suôn sẻ.</span>
       </div>
 
       <div class="mascot-wrap">
@@ -765,9 +1050,9 @@
       <p class="section-sub">Nhẹ nhàng gửi sang bên đó</p>
       <div class="letter-body">
         <p>Chào Quỳnh, vậy là sang năm 2027 rồi.</p>
-        <p>Mùa đông bên Hàn chắc đang rét lắm, Quỳnh nhớ mặc đủ ấm, ăn uống đàng hoàng và ngủ sớm hơn mấy hôm chạy deadline nhé. Ở xa nhà đi học chắc đôi lúc cũng mệt, nhưng mong Quỳnh luôn giữ được tinh thần thoải mái và gặp nhiều người dễ thương xung quanh.</p>
-        <p>Năm mới cứ đi từng bước bình tĩnh thôi, không cần vội. Nếu có chuyện gì vui hoặc cần kể lể chút cho nhẹ đầu thì cứ nhắn Minh nhé.</p>
-        <p class="letter-sign">— Minh</p>
+        <p>Mùa đông bên Hàn chắc đang rét lắm, em nhớ mặc đủ ấm, ăn uống đàng hoàng và ngủ sớm hơn mấy hôm chạy deadline nhé. Ở xa nhà đi học chắc đôi lúc cũng mệt, nhưng mong em luôn giữ được tinh thần thoải mái và gặp nhiều người dễ thương xung quanh.</p>
+        <p>Năm mới cứ đi từng bước bình tĩnh thôi, không cần vội. Nếu có chuyện gì vui hoặc cần kể lể chút cho nhẹ đầu thì cứ nhắn anh nhé.</p>
+        <p class="letter-sign">— From LeeMin with Luv 💗</p>
       </div>
     </section>
 
@@ -803,23 +1088,85 @@
     </footer>
   </main>
 
+  <aside class="lyrics-dock" id="lyrics-dock" aria-label="Lời bài hát">
+    <div class="lyrics-panel" id="lyrics-panel">
+      <div class="lyrics-panel-head">
+        <span>Lời bài hát</span>
+        <span>Chạm từng dòng để tua</span>
+      </div>
+      <div class="lyrics-list" id="lyrics-list"></div>
+    </div>
+
+    <div class="lyrics-bar">
+      <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+      <button class="lyrics-toggle-btn" id="lyrics-toggle" type="button" aria-expanded="false">
+        <span class="lyrics-meta">Lời bài hát</span>
+        <span class="lyrics-current" id="lyrics-current">Vẫn gần em thôi, dù xa cách khung trời</span>
+      </button>
+      <div class="lyrics-actions">
+        <button class="lyrics-icon-btn" id="lyrics-expand-btn" type="button" aria-label="Mở rộng lời bài hát">
+          <svg class="lyrics-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+        <button class="lyrics-icon-btn" id="lyrics-min-btn" type="button" aria-label="Thu gọn lời bài hát">−</button>
+      </div>
+      <div class="lyrics-progress" aria-hidden="true">
+        <div class="lyrics-progress-fill" id="lyrics-progress-fill"></div>
+      </div>
+    </div>
+
+    <button class="lyrics-restore-btn" id="lyrics-restore-btn" type="button" aria-label="Hiện lời bài hát">
+      <span>♪</span>
+      <span>Lời bài hát</span>
+    </button>
+  </aside>
+
   <script>
+    // Chinh lech chung (giay): tang (+) neu loi chay som hon nhac, giam (-) neu cham hon.
+    const LYRIC_OFFSET = 0;
+
+    // Da can moc giay theo dung doan nhac clip da gui (0s -> ~63s).
+    // Neu file chochut.mp3 dai hon clip, them cac dong tiep theo vao cuoi mang nay.
+    const LYRICS = [
+      { t: 0.0,  text: 'Vẫn gần em thôi, dù xa cách khung trời' },
+      { t: 5.8,  text: 'Nơi chân trời xa xôi mong được gửi nhắn đôi lời' },
+      { t: 8.8,  text: 'Vì biết bao ngày trôi qua anh phải kiên nhẫn trông đợi' },
+      { t: 11.8, text: 'Đợi cho mùa đông thức giấc, sẽ từ đằng sau' },
+      { t: 14.5, text: 'Giữ em khư khư trong lòng' },
+      { t: 17.5, text: 'Mưa đã ngừng bên đây nhưng lòng anh mãi chưa tạnh' },
+      { t: 20.5, text: 'Liệu có biết đường giữ ấm đôi bàn tay những đêm lạnh?' },
+      { t: 23.6, text: 'Tình yêu của anh sắp tới rồi đợi anh một chút nữa thôi' },
+      { t: 27.0, text: 'Vì càng xa anh lại càng nhớ càng lâu lại càng thương chỉ mong sớm gặp em' },
+      { t: 30.8, text: 'Bình minh em ngày rạng rỡ còn anh hoàng hôn đã buông' },
+      { t: 33.2, text: 'Giờ này em đã ăn…' },
+      { t: 34.1, text: 'Rồi thôi không hờn anh nữa đừng có giận anh nữa' },
+      { t: 36.9, text: 'Anh xin lỗi được chưa' },
+      { t: 39.1, text: 'Dù cho là hai nơi phương trời vẫn không thể nào ngăn anh về với em' },
+      { t: 44.0, text: 'Chờ anh chút thôi khi mùa đông vừa sang' },
+      { t: 47.2, text: 'Xếp lại hết ngổn ngang' },
+      { t: 49.8, text: 'Chờ chút thôi rồi anh sẽ tìm tới' },
+      { t: 53.2, text: 'Chờ anh chút thôi đã phiền em phải đợi' },
+      { t: 56.2, text: 'Có anh ở đây rồi' },
+      { t: 58.8, text: 'Vẫn gần em thôi, dù xa cách khung trời' }
+    ];
+
     const MANIFESTS = [
       { id: 'study', tag: 'Học tập', text: 'Học đâu hiểu đó, GPA đẹp ngoài mong đợi, TOPIK đạt đúng target không phải thi lại.' },
       { id: 'winter', tag: 'Sức khỏe', text: 'Mùa đông Hàn Quốc bớt buốt, ra đường luôn đủ ấm, cả năm khỏe re ít cảm vặt.' },
       { id: 'food', tag: 'Ăn uống', text: 'Quanh trường toàn quán hợp khẩu vị, lúc thèm đồ Việt là có ngay, không bao giờ bỏ bữa.' },
       { id: 'money', tag: 'Tài chính', text: 'Ví lúc nào cũng rủng rỉnh, săn học bổng hoặc deal hời thuận lợi, thích gì mua không đắn đo.' },
       { id: 'peace', tag: 'Bình yên', text: 'Ngủ đủ giấc, ít stress. Mùa xuân có ảnh hoa anh đào xinh, mùa thu ngắm trọn lá vàng.' },
-      { id: 'cute', tag: 'Kết nối', text: 'Những lúc nhớ nhà đều có người lắng nghe. Mong 2027 có dịp sớm gặp lại Quỳnh ở Việt Nam.' }
+      { id: 'cute', tag: 'Kết nối', text: 'Những lúc nhớ nhà đều có người lắng nghe. Mong 2027 có dịp sớm gặp lại em ở Việt Nam.' }
     ];
 
     const BUNNY_LINES = [
       'Nhớ quàng khăn kỹ khi ra khỏi nhà nhé!',
       'Học bài mệt thì uống nước ấm, nghỉ chút rồi làm tiếp.',
-      'Chúc Quỳnh đi tàu điện với xe bus luôn kịp chuyến.',
+      'Chúc em đi tàu điện với xe bus luôn kịp chuyến.',
       'Đừng bỏ bữa sáng chỉ vì ngủ nướng nha.',
-      'Năm 2027 sẽ nhẹ nhàng và tốt bụng với Quỳnh hơn.',
-      'Lúc nào buồn cứ nhớ là vẫn có người ở VN cổ vũ.'
+      'Năm 2027 sẽ nhẹ nhàng và tốt bụng với em hơn.',
+      'Lúc nào buồn cứ nhớ là vẫn có người ở Việt Nam cổ vũ.'
     ];
 
     const TARGETS = {
@@ -835,7 +1182,6 @@
     let openedSet = new Set();
     let wishes = [];
 
-    // Safe localStorage helpers for in-app browsers
     function readStore(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -853,12 +1199,197 @@
       }
     }
 
-    // Canvas stars and fireworks
+    // Realistic firework SFX engine (Web Audio API)
+    const sfxBtn = document.getElementById('sfx-btn');
+    let sfxEnabled = true;
+    let sfxCtx = null;
+    let sfxMaster = null;
+    let noiseBuffer = null;
+    let lastBurstMs = 0;
+
+    function ensureSfx() {
+      try {
+        if (!sfxCtx) {
+          const AudioClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioClass) return false;
+          sfxCtx = new AudioClass();
+
+          const comp = sfxCtx.createDynamicsCompressor();
+          comp.threshold.value = -12;
+          comp.knee.value = 18;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.16;
+
+          sfxMaster = sfxCtx.createGain();
+          sfxMaster.gain.value = 0.85;
+          sfxMaster.connect(comp);
+          comp.connect(sfxCtx.destination);
+
+          const len = Math.floor(sfxCtx.sampleRate * 2.0);
+          noiseBuffer = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (sfxCtx.state === 'suspended') {
+          sfxCtx.resume().catch(() => {});
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function connectPanned(node, normX) {
+      const panVal = Math.max(-0.85, Math.min(0.85, (normX - 0.5) * 1.4));
+      if (sfxCtx.createStereoPanner) {
+        const panner = sfxCtx.createStereoPanner();
+        panner.pan.value = panVal;
+        node.connect(panner);
+        panner.connect(sfxMaster);
+      } else {
+        node.connect(sfxMaster);
+      }
+    }
+
+    function playFireworkLaunch(normX = 0.5, durationSec = 0.5) {
+      if (!sfxEnabled || !ensureSfx() || !noiseBuffer) return;
+      const now = sfxCtx.currentTime;
+      const dur = Math.max(0.28, Math.min(0.85, durationSec));
+
+      // Whoosh propellant rising
+      const src = sfxCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = sfxCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 2.0;
+      filter.frequency.setValueAtTime(520, now);
+      filter.frequency.exponentialRampToValueAtTime(1650, now + dur);
+
+      const gain = sfxCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      connectPanned(gain, normX);
+      src.start(now, Math.random() * 0.4, dur + 0.04);
+
+      // Subtle rising whistle
+      const osc = sfxCtx.createOscillator();
+      const wg = sfxCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(860 + Math.random() * 140, now);
+      osc.frequency.exponentialRampToValueAtTime(1480 + Math.random() * 200, now + dur * 0.9);
+      wg.gain.setValueAtTime(0.0001, now);
+      wg.gain.linearRampToValueAtTime(0.011, now + 0.08);
+      wg.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.95);
+      osc.connect(wg);
+      connectPanned(wg, normX);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playFireworkBurst(normX = 0.5, intensity = 1, hasCrackle = true) {
+      if (!sfxEnabled || !ensureSfx() || !noiseBuffer) return;
+      const nowMs = performance.now();
+      if (nowMs - lastBurstMs < 85) return;
+      lastBurstMs = nowMs;
+
+      const now = sfxCtx.currentTime;
+      const vol = Math.max(0.25, Math.min(1.2, intensity));
+
+      // 1. Sub-bass boom thump
+      const sub = sfxCtx.createOscillator();
+      const subGain = sfxCtx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(132 + Math.random() * 26, now);
+      sub.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+      subGain.gain.setValueAtTime(0.0001, now);
+      subGain.gain.linearRampToValueAtTime(0.26 * vol, now + 0.008);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      sub.connect(subGain);
+      connectPanned(subGain, normX);
+      sub.start(now);
+      sub.stop(now + 0.36);
+
+      // 2. Explosion air blast body
+      const boomDur = 0.62 + Math.random() * 0.28;
+      const blast = sfxCtx.createBufferSource();
+      blast.buffer = noiseBuffer;
+      const lp = sfxCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1200 + Math.random() * 350, now);
+      lp.frequency.exponentialRampToValueAtTime(130, now + boomDur);
+      const blastGain = sfxCtx.createGain();
+      blastGain.gain.setValueAtTime(0.0001, now);
+      blastGain.gain.linearRampToValueAtTime(0.32 * vol, now + 0.006);
+      blastGain.gain.exponentialRampToValueAtTime(0.0001, now + boomDur);
+      blast.connect(lp);
+      lp.connect(blastGain);
+      connectPanned(blastGain, normX);
+      blast.start(now, Math.random() * 0.6, boomDur + 0.05);
+
+      // 3. Sharp initial snap
+      const snap = sfxCtx.createBufferSource();
+      snap.buffer = noiseBuffer;
+      const bp = sfxCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.85;
+      bp.frequency.setValueAtTime(480 + Math.random() * 140, now);
+      const snapGain = sfxCtx.createGain();
+      snapGain.gain.setValueAtTime(0.0001, now);
+      snapGain.gain.linearRampToValueAtTime(0.18 * vol, now + 0.003);
+      snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      snap.connect(bp);
+      bp.connect(snapGain);
+      connectPanned(snapGain, normX);
+      snap.start(now, Math.random() * 0.8, 0.2);
+
+      // 4. Sparkle crackle tail
+      if (hasCrackle) {
+        const pops = 5 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < pops; i++) {
+          const delay = 0.14 + Math.random() * 0.44;
+          const crackle = sfxCtx.createBufferSource();
+          crackle.buffer = noiseBuffer;
+          const hp = sfxCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 2600 + Math.random() * 2000;
+          const cg = sfxCtx.createGain();
+          const cPeak = (0.032 + Math.random() * 0.048) * vol;
+          cg.gain.setValueAtTime(0.0001, now + delay);
+          cg.gain.linearRampToValueAtTime(cPeak, now + delay + 0.002);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.022 + Math.random() * 0.015);
+          crackle.connect(hp);
+          hp.connect(cg);
+          connectPanned(cg, Math.max(0.05, Math.min(0.95, normX + (Math.random() - 0.5) * 0.2)));
+          crackle.start(now + delay, Math.random() * 1.2, 0.05);
+        }
+      }
+    }
+
+    sfxBtn.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.classList.toggle('sfx-on', sfxEnabled);
+      sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+      sfxBtn.setAttribute('aria-label', sfxEnabled ? 'Tắt tiếng pháo hoa' : 'Bật tiếng pháo hoa');
+      if (sfxEnabled) {
+        ensureSfx();
+        playFireworkBurst(0.5, 0.45, true);
+      }
+    });
+
+    // Canvas stars, rockets and fireworks
     const canvas = document.getElementById('sky-canvas');
     const ctx = canvas.getContext('2d');
     let vw = 0;
     let vh = 0;
     let stars = [];
+    let rockets = [];
     let particles = [];
     const PALETTE = ['#ffa7c4', '#ffd1dc', '#ffe6a8', '#ffd2b8', '#ffffff'];
 
@@ -882,12 +1413,17 @@
       }));
     }
 
-    function spawnFirework(x, y, isHeart = false) {
+    function spawnFirework(x, y, isHeart = false, opts = {}) {
+      const { sound = true, intensity = 1, crackle = true } = opts;
       const color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-      const maxParticles = vw < 520 ? 22 : 30;
+      const maxParticles = vw < 520 ? 26 : 34;
+
+      if (sound) {
+        playFireworkBurst(x / Math.max(1, vw), intensity, crackle);
+      }
 
       if (isHeart) {
-        const count = vw < 520 ? 24 : 32;
+        const count = vw < 520 ? 26 : 34;
         const scale = vw < 520 ? 3.2 : 4.2;
         for (let i = 0; i < count; i++) {
           const t = (Math.PI * 2 * i) / count;
@@ -900,13 +1436,13 @@
             size: 2.3,
             color: i % 2 === 0 ? '#ffa7c4' : '#ffe6ee',
             life: 1,
-            decay: 0.016
+            decay: 0.015
           });
         }
       } else {
         for (let i = 0; i < maxParticles; i++) {
           const angle = (Math.PI * 2 * i) / maxParticles + (Math.random() - 0.5) * 0.25;
-          const speed = Math.random() * 2.6 + 1.1;
+          const speed = Math.random() * 2.7 + 1.15;
           particles.push({
             x, y,
             vx: Math.cos(angle) * speed,
@@ -914,31 +1450,254 @@
             size: Math.random() * 1.8 + 1.2,
             color: Math.random() > 0.3 ? color : '#fff7f9',
             life: 1,
-            decay: Math.random() * 0.01 + 0.014
+            decay: Math.random() * 0.01 + 0.013
           });
         }
       }
-      // Cap pool size for mobile smoothness
-      if (particles.length > 260) {
-        particles = particles.slice(-260);
+      if (particles.length > 280) {
+        particles = particles.slice(-280);
       }
+    }
+
+    function launchRocket(targetX, targetY, isHeart = false, intensity = 1) {
+      const startX = targetX + (Math.random() - 0.5) * 44;
+      const startY = vh + 16;
+      const dur = 0.42 + Math.random() * 0.18;
+      rockets.push({
+        startX,
+        startY,
+        targetX,
+        targetY,
+        x: startX,
+        y: startY,
+        elapsed: 0,
+        dur,
+        isHeart,
+        intensity,
+        color: isHeart ? '#ffa7c4' : PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        trail: []
+      });
+      playFireworkLaunch(targetX / Math.max(1, vw), dur);
     }
 
     function launchSalvo(count = 3) {
       for (let i = 0; i < count; i++) {
         setTimeout(() => {
           const x = vw * (0.18 + Math.random() * 0.64);
-          const y = vh * (0.16 + Math.random() * 0.34);
-          spawnFirework(x, y, i === 0);
-        }, i * 320);
+          const y = vh * (0.14 + Math.random() * 0.3);
+          launchRocket(x, y, i === 0, i === 0 ? 1.0 : 0.82);
+        }, i * 380);
       }
     }
 
-    function renderSky() {
+    // Background audio & synced lyrics references
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    const lyricsDock = document.getElementById('lyrics-dock');
+    const lyricsPanel = document.getElementById('lyrics-panel');
+    const lyricsList = document.getElementById('lyrics-list');
+    const lyricsCurrent = document.getElementById('lyrics-current');
+    const lyricsToggle = document.getElementById('lyrics-toggle');
+    const lyricsExpandBtn = document.getElementById('lyrics-expand-btn');
+    const lyricsMinBtn = document.getElementById('lyrics-min-btn');
+    const lyricsRestoreBtn = document.getElementById('lyrics-restore-btn');
+    const lyricsProgressFill = document.getElementById('lyrics-progress-fill');
+
+    bgMusic.volume = 0.72;
+
+    let lyricSchedule = [];
+    let activeLyricIdx = -1;
+    let swapTimer = null;
+    const lyricButtons = [];
+
+    function buildLyricSchedule(duration) {
+      const n = LYRICS.length;
+      const safeDur = Number.isFinite(duration) && duration > 10 ? duration : n * 3.2;
+      const times = LYRICS.map((item) => (typeof item.t === 'number' ? item.t : null));
+      if (times.every((v) => v !== null)) return times;
+
+      if (times[0] === null) times[0] = 0;
+      const endTime = Math.max(safeDur - 2, times[0] + n);
+      let i = 0;
+      while (i < n) {
+        if (times[i] !== null) {
+          i++;
+          continue;
+        }
+        const prevIdx = i - 1;
+        let nextIdx = i;
+        while (nextIdx < n && times[nextIdx] === null) nextIdx++;
+        const startT = times[prevIdx];
+        const gapCount = nextIdx - prevIdx;
+        const endT = Math.max(nextIdx < n ? times[nextIdx] : endTime, startT + gapCount * 0.5);
+        for (let k = i; k < nextIdx; k++) {
+          times[k] = startT + ((endT - startT) * (k - prevIdx)) / gapCount;
+        }
+        i = nextIdx;
+      }
+      return times;
+    }
+
+    function scrollPanelToActive(idx) {
+      if (!lyricsDock.classList.contains('expanded') || !lyricButtons[idx]) return;
+      const btn = lyricButtons[idx];
+      const targetTop = btn.offsetTop - lyricsPanel.clientHeight / 2 + btn.clientHeight / 2;
+      lyricsPanel.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    }
+
+    function setActiveLyric(idx, instant = false) {
+      if (idx === activeLyricIdx) return;
+      activeLyricIdx = idx;
+
+      lyricButtons.forEach((btn, i) => btn.classList.toggle('active', i === idx));
+
+      clearTimeout(swapTimer);
+      const nextText = LYRICS[idx].text;
+      if (instant) {
+        lyricsCurrent.classList.remove('switching');
+        lyricsCurrent.textContent = nextText;
+      } else {
+        lyricsCurrent.classList.add('switching');
+        swapTimer = setTimeout(() => {
+          lyricsCurrent.textContent = nextText;
+          lyricsCurrent.classList.remove('switching');
+        }, 120);
+      }
+
+      scrollPanelToActive(idx);
+    }
+
+    function syncLyrics() {
+      if (!lyricSchedule.length) {
+        lyricSchedule = buildLyricSchedule(bgMusic.duration);
+      }
+
+      const ct = bgMusic.currentTime || 0;
+      const dur = bgMusic.duration;
+      if (Number.isFinite(dur) && dur > 0) {
+        const pct = Math.min(100, Math.max(0, (ct / dur) * 100));
+        lyricsProgressFill.style.width = pct.toFixed(1) + '%';
+      }
+
+      const adj = Math.max(0, ct - LYRIC_OFFSET);
+      let found = 0;
+      for (let i = 0; i < lyricSchedule.length; i++) {
+        if (adj >= lyricSchedule[i]) found = i;
+        else break;
+      }
+      setActiveLyric(found);
+    }
+
+    function renderLyricsList() {
+      lyricsList.innerHTML = '';
+      lyricButtons.length = 0;
+      LYRICS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lyric-line';
+        btn.textContent = item.text;
+        btn.addEventListener('click', () => {
+          if (!lyricSchedule.length) {
+            lyricSchedule = buildLyricSchedule(bgMusic.duration);
+          }
+          const seekTo = Math.max(0, lyricSchedule[idx] + LYRIC_OFFSET);
+          if (Number.isFinite(bgMusic.duration) && Number.isFinite(seekTo)) {
+            bgMusic.currentTime = Math.min(seekTo, Math.max(0, bgMusic.duration - 0.4));
+          }
+          setActiveLyric(idx, true);
+          startMusic();
+        });
+        lyricsList.appendChild(btn);
+        lyricButtons.push(btn);
+      });
+      lyricSchedule = buildLyricSchedule(bgMusic.duration);
+      setActiveLyric(0, true);
+    }
+
+    function toggleLyricsExpanded() {
+      const expanded = lyricsDock.classList.toggle('expanded');
+      lyricsToggle.setAttribute('aria-expanded', String(expanded));
+      lyricsExpandBtn.setAttribute('aria-label', expanded ? 'Thu gọn danh sách lời' : 'Mở rộng lời bài hát');
+      if (expanded && activeLyricIdx >= 0) {
+        requestAnimationFrame(() => scrollPanelToActive(activeLyricIdx));
+      }
+    }
+
+    lyricsToggle.addEventListener('click', toggleLyricsExpanded);
+    lyricsExpandBtn.addEventListener('click', toggleLyricsExpanded);
+
+    lyricsMinBtn.addEventListener('click', () => {
+      lyricsDock.classList.remove('expanded');
+      lyricsDock.classList.add('minimized');
+      lyricsToggle.setAttribute('aria-expanded', 'false');
+    });
+
+    lyricsRestoreBtn.addEventListener('click', () => {
+      lyricsDock.classList.remove('minimized');
+    });
+
+    renderLyricsList();
+
+    function syncMusicUI() {
+      const active = !bgMusic.paused && !bgMusic.ended;
+      musicBtn.classList.toggle('playing', active);
+      lyricsDock.classList.toggle('is-playing', active);
+      musicBtn.setAttribute('aria-label', active ? 'Tắt nhạc' : 'Bật nhạc');
+      musicBtn.setAttribute('aria-pressed', String(active));
+    }
+
+    bgMusic.addEventListener('play', syncMusicUI);
+    bgMusic.addEventListener('pause', syncMusicUI);
+    bgMusic.addEventListener('ended', syncMusicUI);
+    bgMusic.addEventListener('loadedmetadata', () => {
+      lyricSchedule = buildLyricSchedule(bgMusic.duration);
+      syncLyrics();
+    });
+    bgMusic.addEventListener('durationchange', () => {
+      lyricSchedule = buildLyricSchedule(bgMusic.duration);
+      syncLyrics();
+    });
+    bgMusic.addEventListener('timeupdate', syncLyrics);
+    bgMusic.addEventListener('seeked', syncLyrics);
+
+    function startMusic() {
+      if (!bgMusic.paused) return;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(syncMusicUI).catch(() => {
+          syncMusicUI();
+        });
+      } else {
+        syncMusicUI();
+      }
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        startMusic();
+      } else {
+        bgMusic.pause();
+        syncMusicUI();
+      }
+    }
+
+    musicBtn.addEventListener('click', toggleMusic);
+
+    // Main animation loop (frame-rate independent + live lyric sync)
+    let lastFrameTime = performance.now();
+    function renderSky(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const step = dt * 60;
+
+      if (!bgMusic.paused) {
+        syncLyrics();
+      }
+
       ctx.clearRect(0, 0, vw, vh);
 
       for (const s of stars) {
-        s.phase += s.speed;
+        s.phase += s.speed * step;
         const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
         ctx.fillStyle = `rgba(255, 240, 246, ${alpha.toFixed(2)})`;
         ctx.beginPath();
@@ -946,13 +1705,46 @@
         ctx.fill();
       }
 
+      // Draw rising rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.elapsed += dt;
+        const p = Math.min(1, r.elapsed / r.dur);
+        const ease = 1 - Math.pow(1 - p, 2.2);
+        r.x = r.startX + (r.targetX - r.startX) * p;
+        r.y = r.startY + (r.targetY - r.startY) * ease;
+
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 9) r.trail.shift();
+
+        for (let t = 0; t < r.trail.length; t++) {
+          const frac = (t + 1) / r.trail.length;
+          ctx.globalAlpha = frac * 0.6;
+          ctx.fillStyle = '#ffe6a8';
+          ctx.beginPath();
+          ctx.arc(r.trail[t].x, r.trail[t].y, 1.1 + frac * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#fff5f8';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p >= 1) {
+          rockets.splice(i, 1);
+          spawnFirework(r.targetX, r.targetY, r.isHeart, { sound: true, intensity: r.intensity, crackle: true });
+        }
+      }
+
+      // Draw explosion particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.032;
-        p.vx *= 0.985;
-        p.life -= p.decay;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.vy += 0.032 * step;
+        p.vx *= Math.pow(0.985, step);
+        p.life -= p.decay * step;
 
         if (p.life <= 0) {
           particles.splice(i, 1);
@@ -970,74 +1762,21 @@
 
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-    renderSky();
+    requestAnimationFrame(renderSky);
 
     document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, form, .card, .intro')) return;
-      spawnFirework(e.clientX, e.clientY, Math.random() > 0.65);
+      if (e.target.closest('button, input, form, .card, .intro, .lyrics-dock')) return;
+      ensureSfx();
+      spawnFirework(e.clientX, e.clientY, Math.random() > 0.65, { sound: true, intensity: 0.9, crackle: true });
     }, { passive: true });
-
-    // Soft Web Audio music-box lullaby
-    let audioCtx = null;
-    let musicTimer = null;
-    let noteIdx = 0;
-    let isPlaying = false;
-    const MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 1046.5, 987.77, 783.99, 659.25];
-    const musicBtn = document.getElementById('music-btn');
-
-    function playNote(freq) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.038, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 1.2);
-    }
-
-    function toggleMusic(forceStart = false) {
-      try {
-        const AudioClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioClass) return;
-        if (!audioCtx) audioCtx = new AudioClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        if (isPlaying && !forceStart) {
-          clearInterval(musicTimer);
-          musicTimer = null;
-          isPlaying = false;
-          musicBtn.classList.remove('playing');
-          return;
-        }
-        if (isPlaying && forceStart) return;
-
-        isPlaying = true;
-        musicBtn.classList.add('playing');
-        playNote(MELODY[noteIdx % MELODY.length]);
-        noteIdx++;
-        musicTimer = setInterval(() => {
-          playNote(MELODY[noteIdx % MELODY.length]);
-          noteIdx++;
-        }, 720);
-      } catch {
-        // Ignore audio errors on restricted webviews
-      }
-    }
-
-    musicBtn.addEventListener('click', () => toggleMusic(false));
 
     // Envelope intro
     const intro = document.getElementById('intro');
     document.getElementById('open-btn').addEventListener('click', () => {
       intro.classList.add('opened');
       document.body.classList.remove('locked');
-      toggleMusic(true);
+      ensureSfx();
+      startMusic();
       launchSalvo(3);
       setTimeout(() => { intro.style.display = 'none'; }, 480);
     });
@@ -1101,7 +1840,8 @@
       speech.textContent = BUNNY_LINES[bunnyIdx % BUNNY_LINES.length];
       bunnyIdx++;
       const rect = e.currentTarget.getBoundingClientRect();
-      spawnFirework(rect.left + rect.width / 2, rect.top + 10, true);
+      ensureSfx();
+      spawnFirework(rect.left + rect.width / 2, rect.top + 10, true, { sound: true, intensity: 0.52, crackle: false });
     });
 
     // Manifest cards
@@ -1128,19 +1868,20 @@
         btn.appendChild(body);
 
         btn.addEventListener('click', () => {
+          ensureSfx();
           const wasAllOpen = openedSet.size === MANIFESTS.length;
           if (!openedSet.has(item.id)) {
             openedSet.add(item.id);
             writeStore(STORE_OPENED, Array.from(openedSet));
             const rect = btn.getBoundingClientRect();
-            spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+            spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, true, { sound: true, intensity: 0.55, crackle: true });
             renderManifests();
             if (!wasAllOpen && openedSet.size === MANIFESTS.length) {
               launchSalvo(4);
             }
           } else {
             const rect = btn.getBoundingClientRect();
-            spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, false);
+            spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, false, { sound: true, intensity: 0.45, crackle: false });
           }
         });
         manifestGrid.appendChild(btn);
@@ -1154,6 +1895,15 @@
     const wishInput = document.getElementById('wish-input');
     const wishList = document.getElementById('wish-list');
     wishes = readStore(STORE_WISHES, []);
+
+    wishInput.addEventListener('focus', () => {
+      lyricsDock.classList.remove('expanded');
+      lyricsDock.classList.add('kb-hidden');
+      lyricsToggle.setAttribute('aria-expanded', 'false');
+    });
+    wishInput.addEventListener('blur', () => {
+      lyricsDock.classList.remove('kb-hidden');
+    });
 
     function releaseLantern(text) {
       const el = document.createElement('div');
@@ -1214,7 +1964,10 @@
     renderWishes();
 
     // Footer firework button
-    document.getElementById('firework-btn').addEventListener('click', () => launchSalvo(4));
+    document.getElementById('firework-btn').addEventListener('click', () => {
+      ensureSfx();
+      launchSalvo(4);
+    });
   </script>
 </body>
 </html>
